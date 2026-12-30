@@ -3,308 +3,247 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
 <title>小学1年生 漢字クイズ80問</title>
-
 <style>
-body {
-  font-family: sans-serif;
-  background: #eef7ff;
-  color: #24384b;
-  margin: 0;
+body{
+ font-family:system-ui,sans-serif;
+ background:#eef7ff;
+ color:#24384b;
+ margin:0;
 }
-
-main {
-  max-width: 650px;
-  margin: 20px auto;
-  padding: 15px;
+main{
+ max-width:650px;
+ margin:20px auto;
+ padding:15px;
 }
-
-h1 {
-  text-align: center;
-  font-size: 25px;
+h1{text-align:center;font-size:25px}
+.card{
+ background:white;
+ border-radius:20px;
+ padding:22px;
+ box-shadow:0 5px 20px #0001;
 }
-
-.card {
-  background: white;
-  border-radius: 20px;
-  padding: 22px;
-  box-shadow: 0 5px 20px #0001;
+#question{
+ font-size:clamp(25px,6vw,38px);
+ line-height:2;
+ min-height:140px;
+ overflow-wrap:anywhere;
 }
-
-#question {
-  font-size: 30px;
-  line-height: 1.8;
-  min-height: 140px;
-  overflow-wrap: anywhere;
+.target{
+ color:#d65a00;
+ font-weight:bold;
 }
-
-#answer {
-  font-size: 34px;
-  color: green;
-  font-weight: bold;
-  min-height: 75px;
+#answer{
+ font-size:34px;
+ color:#07834a;
+ font-weight:bold;
+ min-height:75px;
 }
-
-button {
-  background: #1871cf;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  margin: 5px 3px;
-  font-size: 17px;
-  cursor: pointer;
+button{
+ background:#1871cf;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:14px;
+ margin:5px 3px;
+ font-size:17px;
+ cursor:pointer;
 }
-
-button:disabled {
-  opacity: 0.4;
-}
-
-select {
-  padding: 10px;
-  font-size: 16px;
-}
-
-progress {
-  width: 100%;
-  height: 15px;
-}
+button:disabled{opacity:.4}
+select{padding:10px;font-size:16px}
+progress{width:100%;height:15px}
 </style>
 </head>
-
 <body>
 <main>
-
-<h1>🌸ゆぴそぴ💩 1ねんせいの かんじクイズ</h1>
-
-<p>
-かっこ（ ）の なかの ことばを
-かんじに しよう！
-</p>
+<h1>🌸 1ねんせいの かんじクイズ</h1>
+<p>かっこ（ ）の なかの ことばを かんじに しよう！</p>
 
 <div class="card">
-
-<label>
-ならびかた：
+<label>ならびかた：
 <select id="mode">
 <option value="normal">じゅんばん</option>
 <option value="random">シャッフル</option>
 </select>
 </label>
 
-<p id="count">1 / 80 もん</p>
-
-<progress id="progress" max="80" value="1"></progress>
+<p id="count"></p>
+<progress id="progress" max="80"></progress>
 
 <div id="question"></div>
-
-<div id="answer"></div>
+<div id="answer" aria-live="polite"></div>
 
 <button id="show">こたえを みる</button>
-
 <button id="next">つぎへ →</button>
-
 <button id="prev">← まえ</button>
-
 <button id="reset">はじめから</button>
-
 </div>
-
 </main>
 
 <script>
+const raw = `
+一|いち|いちばんになる
+右|みぎ|みぎをむく
+雨|あめ|あめがふる
+円|えん|ひゃくえんをはらう
+王|おう|おうさまがいる
+音|おと|おとがきこえる
+下|した|つくえのした
+火|ひ|ひをけす
+花|はな|はながさく
+貝|かい|かいをひろう
+学|がっ|がっこうへいく
+気|き|げんきにあそぶ
+九|きゅう|きゅうこある
+休|やす|きょうはやすみ
+玉|たま|たまをころがす
+金|かね|おかねをためる
+空|そら|そらをみあげる
+月|つき|つきがでる
+犬|いぬ|いぬとあそぶ
+見|み|ほしをみる
+五|ご|ごにんであそぶ
+口|くち|くちをあける
+校|こう|がっこうにつく
+左|ひだり|ひだりをむく
+三|さん|さんぼんある
+山|やま|やまへハイキングにいく
+子|こ|こどもがわらう
+四|よん|よんまいある
+糸|いと|いとをむすぶ
+字|じ|じをかく
+耳|みみ|みみをすます
+七|なな|ななつある
+車|くるま|くるまにのる
+手|て|てをあらう
+十|じゅう|じゅうこある
+出|で|そとへでる
+女|おんな|おんなのこがいる
+小|ちい|ちいさいいぬ
+上|うえ|つくえのうえ
+森|もり|もりをあるく
+人|ひと|ひとがあつまる
+水|みず|みずをのむ
+正|ただ|ただしいこたえ
+生|い|いきものをそだてる
+青|あお|あおいそら
+夕|ゆう|ゆうやけをみる
+石|いし|いしをひろう
+赤|あか|あかいはな
+千|せん|せんえんある
+川|かわ|かわであそぶ
+先|さき|さきにすすむ
+早|はや|はやくおきる
+草|くさ|くさがはえる
+足|あし|あしをあらう
+村|むら|むらにすむ
+大|おお|おおきないえ
+男|おとこ|おとこのこがいる
+竹|たけ|たけがのびる
+中|なか|はこのなか
+虫|むし|むしをみつける
+町|まち|まちをあるく
+天|てん|てんきがいい
+田|た|たんぼにいく
+土|つち|つちをほる
+二|に|にひきいる
+日|ひ|ひがのぼる
+入|はい|へやにはいる
+年|とし|あたらしいとし
+白|しろ|しろいくも
+八|はち|はちこある
+百|ひゃく|ひゃくえんある
+文|ぶん|ぶんをかく
+木|き|きにのぼる
+本|ほん|ほんをよむ
+名|な|なまえをかく
+目|め|めをとじる
+立|た|まっすぐたつ
+力|ちから|ちからをだす
+林|はやし|はやしをあるく
+六|ろく|ろくにんいる
+`;
 
-const data = [
+const original=raw.trim().split("\n").map(line=>{
+ const [kanji,reading,sentence]=line.split("|");
+ return {kanji,reading,sentence};
+});
 
-["一","（いち）ばんになる"],
-["右","（みぎ）をむく"],
-["雨","（あめ）がふる"],
-["円","ひゃく（えん）をはらう"],
-["王","（おう）さまがいる"],
-["音","（おと）がきこえる"],
-["下","つくえの（した）"],
-["火","（ひ）をけす"],
-["花","（はな）がさく"],
-["貝","（かい）をひろう"],
+let questions=[...original];
+let index=0;
+let revealed=false;
 
-["学","（がく）しゅうをする"],
-["気","げん（き）にあそぶ"],
-["九","（きゅう）こある"],
-["休","きょうは（やす）み"],
-["玉","（たま）をころがす"],
-["金","お（かね）をためる"],
-["空","（そら）をみあげる"],
-["月","（つき）がでる"],
-["犬","（いぬ）とあそぶ"],
-["見","ほしを（み）る"],
+const $=id=>document.getElementById(id);
 
-["五","（ご）にんであそぶ"],
-["口","（くち）をあける"],
-["校","がっ（こう）につく"],
-["左","（ひだり）をむく"],
-["三","（さん）ぼんある"],
-["山","（やま）へハイキングにいく"],
-["子","（こ）どもがわらう"],
-["四","（よん）まいある"],
-["糸","（いと）をむすぶ"],
-["字","（じ）をかく"],
+function render(){
+ const q=questions[index];
+ const pos=q.sentence.indexOf(q.reading);
+ const box=$("question");
+ box.replaceChildren();
 
-["耳","（みみ）をすます"],
-["七","（なな）つある"],
-["車","（くるま）にのる"],
-["手","（て）をあらう"],
-["十","（じゅう）こある"],
-["出","そとへ（で）る"],
-["女","（おんな）のこがいる"],
-["小","（ちい）さいいぬ"],
-["上","つくえの（うえ）"],
-["森","（もり）をあるく"],
+ box.append(document.createTextNode(q.sentence.slice(0,pos)));
 
-["人","（ひと）があつまる"],
-["水","（みず）をのむ"],
-["正","（ただ）しいこたえ"],
-["生","（い）きものをそだてる"],
-["青","（あお）いそら"],
-["夕","（ゆう）やけをみる"],
-["石","（いし）をひろう"],
-["赤","（あか）いはな"],
-["千","（せん）えんある"],
-["川","（かわ）であそぶ"],
+ const mark=document.createElement("span");
+ mark.className="target";
+ mark.textContent="（"+q.reading+"）";
+ box.append(mark);
 
-["先","（さき）にすすむ"],
-["早","（はや）くおきる"],
-["草","（くさ）がはえる"],
-["足","（あし）をあらう"],
-["村","（むら）にすむ"],
-["大","（おお）きないえ"],
-["男","（おとこ）のこがいる"],
-["竹","（たけ）がのびる"],
-["中","はこの（なか）"],
-["虫","（むし）をみつける"],
+ box.append(document.createTextNode(
+  q.sentence.slice(pos+q.reading.length)
+ ));
 
-["町","（まち）をあるく"],
-["天","（てん）きがいい"],
-["田","（た）んぼにいく"],
-["土","（つち）をほる"],
-["二","（に）ひきいる"],
-["日","（ひ）がのぼる"],
-["入","へやに（はい）る"],
-["年","あたらしい（とし）"],
-["白","（しろ）いくも"],
-["八","（はち）こある"],
+ $("count").textContent=
+  `${index+1} / ${questions.length} もん`;
 
-["百","（ひゃく）えんある"],
-["文","（ぶん）をかく"],
-["木","（き）にのぼる"],
-["本","（ほん）をよむ"],
-["名","（な）まえをかく"],
-["目","（め）をとじる"],
-["立","まっすぐ（た）つ"],
-["力","（ちから）をだす"],
-["林","（はやし）をあるく"],
-["六","（ろく）にんいる"]
+ $("progress").value=index+1;
 
-];
+ $("answer").textContent=
+  revealed?"せいかい： "+q.kanji:"";
 
-let questions = data.slice();
-
-let index = 0;
-
-let revealed = false;
-
-const questionBox = document.getElementById("question");
-const answerBox = document.getElementById("answer");
-const countBox = document.getElementById("count");
-const progressBar = document.getElementById("progress");
-const showButton = document.getElementById("show");
-const nextButton = document.getElementById("next");
-const prevButton = document.getElementById("prev");
-const resetButton = document.getElementById("reset");
-const modeSelect = document.getElementById("mode");
-
-function render() {
-
-  const current = questions[index];
-
-  questionBox.textContent = current[1];
-
-  countBox.textContent =
-    (index + 1) + " / " + questions.length + " もん";
-
-  progressBar.value = index + 1;
-
-  if (revealed) {
-    answerBox.textContent = "せいかい： " + current[0];
-  } else {
-    answerBox.textContent = "";
-  }
-
-  showButton.disabled = revealed;
-
-  prevButton.disabled = (index === 0);
-
-  if (index === questions.length - 1) {
-    nextButton.textContent = "さいしょへ ↻";
-  } else {
-    nextButton.textContent = "つぎへ →";
-  }
-
+ $("show").disabled=revealed;
+ $("prev").disabled=index===0;
 }
 
-showButton.addEventListener("click", function() {
-  revealed = true;
-  render();
-});
+$("show").onclick=()=>{
+ revealed=true;
+ render();
+};
 
-nextButton.addEventListener("click", function() {
-  index = (index + 1) % questions.length;
-  revealed = false;
-  render();
-});
+$("next").onclick=()=>{
+ index=(index+1)%questions.length;
+ revealed=false;
+ render();
+};
 
-prevButton.addEventListener("click", function() {
-  if (index > 0) {
-    index--;
+$("prev").onclick=()=>{
+ index=Math.max(0,index-1);
+ revealed=false;
+ render();
+};
+
+$("reset").onclick=()=>{
+ index=0;
+ revealed=false;
+ render();
+};
+
+$("mode").onchange=()=>{
+ questions=[...original];
+
+ if($("mode").value==="random"){
+  for(let i=questions.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [questions[i],questions[j]]=
+   [questions[j],questions[i]];
   }
-  revealed = false;
-  render();
-});
+ }
 
-resetButton.addEventListener("click", function() {
-  index = 0;
-  revealed = false;
-  render();
-});
-
-modeSelect.addEventListener("change", function() {
-
-  questions = data.slice();
-
-  if (modeSelect.value === "random") {
-
-    for (let i = questions.length - 1; i > 0; i--) {
-
-      const j = Math.floor(Math.random() * (i + 1));
-
-      const temp = questions[i];
-      questions[i] = questions[j];
-      questions[j] = temp;
-
-    }
-
-  }
-
-  index = 0;
-  revealed = false;
-
-  render();
-
-});
+ index=0;
+ revealed=false;
+ render();
+};
 
 render();
-
 </script>
-
 </body>
 </html>
