@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小学1年生 漢字クイズ80問</title>
+<style>
+body{
+ font-family:system-ui,sans-serif;
+ background:#eef7ff;
+ color:#24384b;
+ margin:0;
+}
+main{
+ max-width:650px;
+ margin:20px auto;
+ padding:15px;
+}
+h1{text-align:center;font-size:25px}
+.card{
+ background:white;
+ border-radius:20px;
+ padding:22px;
+ box-shadow:0 5px 20px #0001;
+}
+#question{
+ font-size:clamp(25px,6vw,38px);
+ line-height:2;
+ min-height:140px;
+ overflow-wrap:anywhere;
+}
+.target{
+ text-decoration:underline;
+ text-decoration-color:orange;
+ text-decoration-thickness:4px;
+ text-underline-offset:6px;
+}
+#answer{
+ font-size:34px;
+ color:#07834a;
+ font-weight:bold;
+ min-height:75px;
+}
+button{
+ background:#1871cf;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:14px;
+ margin:5px 3px;
+ font-size:17px;
+ cursor:pointer;
+}
+button:disabled{opacity:.4}
+select{padding:10px;font-size:16px}
+progress{width:100%;height:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>🌸 1ねんせいの かんじクイズ</h1>
+<p>せんが ひいてある ことばを かんじに しよう！</p>
+
+<div class="card">
+<label>ならびかた：
+<select id="mode">
+<option value="normal">じゅんばん</option>
+<option value="random">シャッフル</option>
+</select>
+</label>
+
+<p id="count"></p>
+<progress id="progress" max="80"></progress>
+
+<div id="question"></div>
+<div id="answer" aria-live="polite"></div>
+
+<button id="show">こたえを みる</button>
+<button id="next">つぎへ →</button>
+<button id="prev">← まえ</button>
+<button id="reset">はじめから</button>
+</div>
+</main>
+
+<script>
+const raw = `
+一|いち|いちばんになる
+右|みぎ|みぎをむく
+雨|あめ|あめがふる
+円|えん|ひゃくえんをはらう
+王|おう|おうさまがいる
+音|おと|おとがきこえる
+下|した|つくえのした
+火|ひ|ひをけす
+花|はな|はながさく
+貝|かい|かいをひろう
+学|がっ|がっこうへいく
+気|き|げんきにあそぶ
+九|きゅう|きゅうこある
+休|やす|きょうはやすみ
+玉|たま|たまをころがす
+金|かね|おかねをためる
+空|そら|そらをみあげる
+月|つき|つきがでる
+犬|いぬ|いぬとあそぶ
+見|み|ほしをみる
+五|ご|ごにんであそぶ
+口|くち|くちをあける
+校|こう|がっこうにつく
+左|ひだり|ひだりをむく
+三|さん|さんぼんある
+山|やま|やまへハイキングにいく
+子|こ|こどもがわらう
+四|よん|よんまいある
+糸|いと|いとをむすぶ
+字|じ|じをかく
+耳|みみ|みみをすます
+七|なな|ななつある
+車|くるま|くるまにのる
+手|て|てをあらう
+十|じゅう|じゅうこある
+出|で|そとへでる
+女|おんな|おんなのこがいる
+小|ちい|ちいさいいぬ
+上|うえ|つくえのうえ
+森|もり|もりをあるく
+人|ひと|ひとがあつまる
+水|みず|みずをのむ
+正|ただ|ただしいこたえ
+生|い|いきものをそだてる
+青|あお|あおいそら
+夕|ゆう|ゆうやけをみる
+石|いし|いしをひろう
+赤|あか|あかいはな
+千|せん|せんえんある
+川|かわ|かわであそぶ
+先|さき|さきにすすむ
+早|はや|はやくおきる
+草|くさ|くさがはえる
+足|あし|あしをあらう
+村|むら|むらにすむ
+大|おお|おおきないえ
+男|おとこ|おとこのこがいる
+竹|たけ|たけがのびる
+中|なか|はこのなか
+虫|むし|むしをみつける
+町|まち|まちをあるく
+天|てん|てんきがいい
+田|た|たんぼにいく
+土|つち|つちをほる
+二|に|にひきいる
+日|ひ|ひがのぼる
+入|はい|へやにはいる
+年|とし|あたらしいとし
+白|しろ|しろいくも
+八|はち|はちこある
+百|ひゃく|ひゃくえんある
+文|ぶん|ぶんをかく
+木|き|きにのぼる
+本|ほん|ほんをよむ
+名|な|なまえをかく
+目|め|めをとじる
+立|た|まっすぐたつ
+力|ちから|ちからをだす
+林|はやし|はやしをあるく
+六|ろく|ろくにんいる
+`;
+
+const original=raw.trim().split("\n").map(line=>{
+ const [kanji,reading,sentence]=line.split("|");
+ return {kanji,reading,sentence};
+});
+
+let questions=[...original];
+let index=0;
+let revealed=false;
+
+const $=id=>document.getElementById(id);
+
+function render(){
+ const q=questions[index];
+ const pos=q.sentence.indexOf(q.reading);
+ const box=$("question");
+ box.replaceChildren();
+
+ box.append(document.createTextNode(q.sentence.slice(0,pos)));
+
+ const mark=document.createElement("span");
+ mark.className="target";
+ mark.textContent=q.reading;
+ box.append(mark);
+
+ box.append(document.createTextNode(
+  q.sentence.slice(pos+q.reading.length)
+ ));
+
+ $("count").textContent=
+  `${index+1} / ${questions.length} もん`;
+
+ $("progress").value=index+1;
+
+ $("answer").textContent=
+  revealed?"せいかい： "+q.kanji:"";
+
+ $("show").disabled=revealed;
+ $("prev").disabled=index===0;
+}
+
+$("show").onclick=()=>{
+ revealed=true;
+ render();
+};
+
+$("next").onclick=()=>{
+ index=(index+1)%questions.length;
+ revealed=false;
+ render();
+};
+
+$("prev").onclick=()=>{
+ index=Math.max(0,index-1);
+ revealed=false;
+ render();
+};
+
+$("reset").onclick=()=>{
+ index=0;
+ revealed=false;
+ render();
+};
+
+$("mode").onchange=()=>{
+ questions=[...original];
+
+ if($("mode").value==="random"){
+  for(let i=questions.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [questions[i],questions[j]]=
+   [questions[j],questions[i]];
+  }
+ }
+
+ index=0;
+ revealed=false;
+ render();
+};
+
+render();
+</script>
+</body>
+</html>
